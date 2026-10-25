@@ -3,16 +3,22 @@ import java.util.Scanner;
 import java.util.Random;
 import java.util.ArrayList;
 
+//HW4 - Nolan Milligan - COP3330
 
 public class HW4{
 
+    //search function for the end of the program
     public static void search_book(ArrayList<Book> bookList){
         String userOption, userChoice;
         int lbooks_found = 0, bbooks_found = 0;
+        //this int array will hold the indexes o objects that match search 
         ArrayList<Integer> found_indexes = new ArrayList<Integer>();
         System.out.println("Search by isbn, author or title? ");
+
         while(true){
-            userOption = (new Scanner(System.in).nextLine()).toLowerCase();
+            userOption = (new Scanner(System.in).nextLine()).toLowerCase(); 
+
+            //if author is chosen, user input is compared against first thrre letters of getauthor return value
 
             if(userOption.equalsIgnoreCase("author")){
                 System.out.println("Enter the first three letters of the author:");
@@ -21,8 +27,9 @@ public class HW4{
                 for(int i = 0; i < bookList.size(); i++){
                     Book book = bookList.get(i);
                     String author = book.getAuthor();
-
-                    if(author.substring(0, Math.min(3, author.length())).equalsIgnoreCase(userChoice)){
+                    //first three of author are compared made into a substring and compared to user input
+                    if(author.substring(0, 3).equalsIgnoreCase(userChoice)){
+                        //check which type of child the match is and increment proper counter
                         if(book instanceof LibraryBook){lbooks_found++;};
                         if(book instanceof BookstoreBook){bbooks_found++;};
                         found_indexes.add(i);
@@ -30,6 +37,7 @@ public class HW4{
                 }
                 break;
             }   
+            //other inputs are checked similarly
             else if(userOption.equalsIgnoreCase("isbn")){
                 System.out.println("Enter the isbn of the book:");
                 userChoice = (new Scanner(System.in).nextLine()).toLowerCase();
@@ -69,8 +77,11 @@ public class HW4{
         }
     }
 
+    //function to print all currently mad books split by child type
     public static void print_Books(ArrayList<Book> bookList, int lbook_count, int bbook_count){
         System.out.println("\nSure!\n" + "Here are all the books you entered…\n");
+        //for each book in booklist array check instance type and print 
+        //lbooks and bbokks print in two seperate lists
         System.out.println("Library Books (" + lbook_count + ")");
         for (Book book : bookList) {
             if (book instanceof LibraryBook) {
@@ -96,6 +107,8 @@ public class HW4{
         int bookCount = 0, BBcount = 0, LBcount = 0;
         ArrayList<Book> bookList = new ArrayList<>();
 
+        //this string array will be passed to lbook instances
+        //key will be assigned by index conversion to letter in array
         String[] Subjects = {"GENERAL",
         "PHILOSOPHY", "RELIGION",
         "WORLD HISTORY", "HISTORY OF THE AMERICAS",
@@ -108,10 +121,11 @@ public class HW4{
         "AGRICULTURE", "TECHNOLOGY", "MILITARY"};
 
         while(true){
-            
+            //main loop for creating books
             System.out.println("Would you like to create a book object? (yes/no): ");
             userOption =  (new Scanner(System.in).nextLine()).toLowerCase();
-
+            //if yes check book typ with parent object method and then create proper instance
+            //upon creation of child book object its contructor will run  
             if(userOption.equals("yes")){
                 System.out.println("Enter the author, title and the isbn of the book separated by /:");
                 currentBookInfo = (new Scanner(System.in).nextLine()).toLowerCase();
@@ -134,6 +148,7 @@ public class HW4{
                     }
                 }
             }
+            //if no is input move on to giving the current books made and prompting for search
             else if(userOption.equals("no")){
                 print_Books(bookList, LBcount, BBcount);
                 break;
@@ -142,6 +157,8 @@ public class HW4{
                 System.out.println("Oops! That’s not a valid entry. Please try again: ");
             }
         }
+        //check if any books are actually made to search through
+        //if there are books ask if want to leave program or search for books
         if(bookCount != 0){
             System.out.println("Would like to search for a book? (yes/no): ");
             while(true){
@@ -163,6 +180,7 @@ public class HW4{
     }
 }
 
+//parent class
 abstract class Book{
     private String author, title, isbn;
 
@@ -181,6 +199,7 @@ abstract class Book{
     public void setIsbn(String isbn){this.isbn = isbn;}
 
     @Override
+    
     public String toString() {
         return (isbn + "-" + title + " by " + author);
     }
@@ -190,6 +209,8 @@ class BookstoreBook extends Book{
     private double price, saleRate;
     private boolean onSale;
 
+    //constructor will assign variables based off of the given info string 
+    //remaining variables are obtained through user input loops
     public BookstoreBook(String bookInfo){
         String[] splitInfo = bookInfo.split("/");
         setAuthor(splitInfo[0].toUpperCase());
@@ -208,6 +229,7 @@ class BookstoreBook extends Book{
                 onSale = true; 
                 System.out.println("Deduction percentage: ");
                 temp_percent = (new Scanner(System.in).nextLine()); 
+                //parse double method is used to pull percentage from string input
                 saleRate = (Double.parseDouble(temp_percent.replace("%", "")))/100;
                 break;
             }
@@ -237,6 +259,7 @@ class LibraryBook extends Book{
     private String floor_num, author_name; 
     private char subject_code, isbn_char;
 
+    //similar to bbook constructor
     public LibraryBook(String bookInfo, String[] Subjects){
         String[] splitInfo = bookInfo.split("/");
         setAuthor(splitInfo[0].toUpperCase());
@@ -248,6 +271,7 @@ class LibraryBook extends Book{
         int index = 0; boolean match = false;
         while(true){
             Subject = (new Scanner(System.in).nextLine().toLowerCase());
+            //alternative would be a dictionary of some kind but I used a conversion method of integers(indexs) to letter characters
             for(index = 0; index < Subjects.length; index++){
                 if(Subjects[index].equalsIgnoreCase(Subject)){
                     subject_code = (char)('A'+index);
@@ -265,11 +289,12 @@ class LibraryBook extends Book{
 
         Random random = new Random();
         floor_num = String.valueOf(random.nextInt(1, 16));
+        //floor number needs to be two digits so if it is only one 0 is appended
         if(floor_num.length()< 2){
             floor_num = '0' + floor_num;
         }
 
-        author_name = getAuthor().substring(0, Math.min(3, getAuthor().length()));
+        author_name = getAuthor().substring(0, 3);
 
         isbn_char = getIsbn().charAt(getIsbn().length() - 1);
 
